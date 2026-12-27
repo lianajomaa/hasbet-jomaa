@@ -61,6 +61,13 @@ export function allowed(role: Role, method: string, path: string) {
 
 const OPEN = /^\/api\/auth\/(status|setup|login)$/;
 
+/**
+ * Public demo (JOMAA_DEMO=1, used by render.yaml): sample data only. Visitors can try every screen,
+ * but cannot shut the server down, change logins, back up or import, so the demo stays usable for the next person.
+ */
+export const DEMO = process.env.JOMAA_DEMO === '1';
+const DEMO_BLOCKED = /^\/api\/(system\/shutdown|users(\/.*)?|auth\/(password|setup)|backup|import\/.*)$/;
+
 export function registerAuth(app: FastifyInstance, db: DB) {
   db.prepare("DELETE FROM sessions WHERE last_seen < datetime('now', '-30 days')").run();
 
@@ -71,6 +78,7 @@ export function registerAuth(app: FastifyInstance, db: DB) {
 
   app.addHook('onRequest', async (req: FastifyRequest) => {
     const path = req.url.split('?')[0];
+    if (DEMO && req.method !== 'GET' && DEMO_BLOCKED.test(path)) throw new HttpError(403, 'غير متاح في النسخة التجريبية (Not available in the demo)');
     if (!path.startsWith('/api/') || OPEN.test(path)) return;
     const token = (req.headers.authorization ?? '').replace(/^Bearer\s+/i, '');
     const user = token ? (userBy.get(token) as User | undefined) : undefined;
@@ -94,7 +102,7 @@ export function registerAuth(app: FastifyInstance, db: DB) {
   });
 
   /* ---------- auth routes ---------- */
-  app.get('/api/auth/status', () => ({ needs_setup: (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c === 0 }));
+  app.get('/api/auth/status', () => ({ demo: DEMO, needs_setup: (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c === 0 }));
 
   app.post('/api/auth/setup', (req) => {
     const count = (db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c;

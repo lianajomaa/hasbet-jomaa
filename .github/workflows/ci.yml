@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    name: Type check, build and accounting tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Type check (server and web)
+        run: npm run typecheck
+
+      - name: Build web app
+        run: npm run build
+
+      - name: End-to-end accounting tests
+        env:
+          JOMAA_DATA_DIR: ${{ runner.temp }}/jomaa-data
+          PORT: 5099
+        run: |
+          npm run seed:demo
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:5099/ > /dev/null && break; sleep 1; done
+          node scripts/smoke.mjs
+
+      - name: Server log (on failure)
+        if: failure()
+        run: cat server.log || true

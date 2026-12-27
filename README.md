@@ -1,5 +1,7 @@
 # Jomaa — نظام الحسبة
 
+[![CI](https://github.com/lianajomaa/hasbet-jomaa/actions/workflows/ci.yml/badge.svg)](https://github.com/lianajomaa/hasbet-jomaa/actions/workflows/ci.yml)
+
 Jomaa is a desktop-style web app for a produce-market commission shop (حسبة). It covers consignment and purchase receiving, sales invoices, crates (empties), farmer settlement, cash, workers and full double-entry accounts. It runs **offline** on one shop PC, and the other PCs on the shop network open it in the browser.
 
 > **In daily use** at a produce commission shop in Lebanon, where it replaced a legacy Delphi desktop program. Designed and built from scratch by [Liana Zouher Jomaa](https://github.com/lianajomaa), with the business rules worked out directly with the shop's accountant.
@@ -11,7 +13,7 @@ Jomaa is a desktop-style web app for a produce-market commission shop (حسبة)
 - **Business protections:** you can't oversell a lot, edit a settled receipt, or change anything dated inside a locked period
 - **Arabic-first, keyboard-first UI** (React 19, RTL) that mirrors the workflow the accountant already knew, with fonts bundled so it works without internet
 - **Built for a real shop floor:** one PC serves the others over the local network, starts with Windows, and keeps automatic daily backups (the last 60)
-- **Tested end to end:** `scripts/smoke.mjs` checks the accounting rules, permissions and period lock against a demo server, and the final trial balance must be 0
+- **Tested end to end:** `scripts/smoke.mjs` checks the accounting rules, permissions and period lock against a demo server, and the final trial balance must be 0. GitHub Actions runs it, with the type check and build, on every push
 
 ## Stack
 
@@ -23,6 +25,16 @@ Jomaa is a desktop-style web app for a produce-market commission shop (حسبة)
 | Auth | Users with roles; passwords hashed with scrypt; session tokens |
 
 It needs **Node.js 20, 22 or 24 (LTS)**. There is no database server to install.
+
+## Public demo
+
+`render.yaml` runs a public demo on Render's free plan with **sample data only** (`JOMAA_DEMO=1`):
+
+- The login screen shows the demo logins (`admin / 1234`, `cashier / 1234`).
+- Visitors can use every screen, but shutting down the server, changing logins, backups and imports are switched off.
+- The free plan's disk is temporary, so the demo starts again from fresh sample data after every restart or sleep.
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/lianajomaa/hasbet-jomaa)
 
 ## Run it
 

@@ -54,6 +54,7 @@ export default function App() {
   const [boot, setBoot] = useState<Boot | null>(null);
   const [err, setErr] = useState('');
   const [route, setRoute] = useState<Route>(parseHash());
+  const [demo, setDemo] = useState(false);
 
   const reload = useCallback(async () => {
     try { setBoot(await api.get<Boot>('/api/bootstrap')); setErr(''); } catch (e) { setErr((e as Error).message); }
@@ -63,7 +64,8 @@ export default function App() {
   useEffect(() => {
     (async () => {
       try {
-        const s = await api.get<{ needs_setup: boolean }>('/api/auth/status');
+        const s = await api.get<{ needs_setup: boolean; demo?: boolean }>('/api/auth/status');
+        setDemo(!!s.demo);
         setNeedsSetup(s.needs_setup);
         if (!s.needs_setup && getToken()) setUser(await api.get<User>('/api/auth/me'));
       } catch (e) {
@@ -97,7 +99,7 @@ export default function App() {
 
   if (err) return <div className="loading">تعذّر الاتصال بالخادم: {err}<br />تأكد أن Jomaa شغّال (start.bat).</div>;
   if (needsSetup === null) return <div className="loading">Jomaa…</div>;
-  if (!user) return <ToastHost><Login setup={needsSetup} onDone={(u) => { setNeedsSetup(false); setUser(u); }} /></ToastHost>;
+  if (!user) return <ToastHost><Login setup={needsSetup} demo={demo} onDone={(u) => { setNeedsSetup(false); setUser(u); }} /></ToastHost>;
   if (!boot) return <div className="loading">Jomaa…</div>;
 
   const need = SCREEN_ROLE[route.name];

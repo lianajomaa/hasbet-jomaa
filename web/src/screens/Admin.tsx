@@ -3,10 +3,10 @@ import { api, fmt, num, ROLE_LABEL, setToken, showDate, todayISO, type Role, typ
 import { Confirm, DateInput, go, Pair, useAuth, useBoot, useToast, Win } from '../ui';
 
 /* ================= تسجيل الدخول / إنشاء المدير ================= */
-export function Login({ setup, onDone }: { setup: boolean; onDone: (u: User) => void }) {
-  const [username, setUsername] = useState('');
+export function Login({ setup, demo = false, onDone }: { setup: boolean; demo?: boolean; onDone: (u: User) => void }) {
+  const [username, setUsername] = useState(demo ? 'admin' : '');
   const [name, setName] = useState('');
-  const [password, setPassword] = useState('');
+  const [password, setPassword] = useState(demo ? '1234' : '');
   const [password2, setPassword2] = useState('');
   const [err, setErr] = useState('');
   const submit = async (e: FormEvent) => {
@@ -27,6 +27,12 @@ export function Login({ setup, onDone }: { setup: boolean; onDone: (u: User) => 
       <form className="d-win" style={{ width: '100%', maxWidth: 440 }} onSubmit={submit}>
         <div className="d-title"><img src="/logo.svg" alt="" /><div className="t">Jomaa — {setup ? 'إنشاء حساب المدير' : 'كلمة المرور'}</div></div>
         <div className="d-body" style={{ padding: 16, gap: 8 }}>
+          {demo && !setup && (
+            <div className="d-hint">
+              <div>نسخة تجريبية ببيانات وهمية فقط. الدخول: <bdi dir="ltr" style={{ whiteSpace: 'nowrap' }}><b>admin / 1234</b></bdi> أو <bdi dir="ltr" style={{ whiteSpace: 'nowrap' }}><b>cashier / 1234</b></bdi></div>
+              <div dir="ltr" style={{ textAlign: 'left', marginTop: 4 }}>Live demo, sample data only. Log in as <b>admin / 1234</b> or <b>cashier / 1234</b>. Data resets automatically.</div>
+            </div>
+          )}
           {setup && <div className="d-hint">أول تشغيل: أنشئ حساب المدير. المدير يضيف المحاسب والكاشير لاحقاً من «كلمات المرور».</div>}
           {row('اسم المستخدم', <input id="lg-user" className="d-in" autoFocus value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" />)}
           {setup && row('الاسم الكامل', <input className="d-in" value={name} onChange={(e) => setName(e.target.value)} />)}

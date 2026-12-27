@@ -1,0 +1,17 @@
+# Public demo of Jomaa on Render (free plan), with sample data only.
+# The free plan's disk is temporary, so the demo starts fresh with the demo data after every restart or sleep.
+services:
+  - type: web
+    name: jomaa-demo
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm run seed:demo && npm start
+    healthCheckPath: /api/auth/status
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: JOMAA_DEMO
+        value: "1"
+      - key: LOG_LEVEL
+        value: warn
